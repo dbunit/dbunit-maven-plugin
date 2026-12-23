@@ -14,3 +14,4 @@ dbunit.properties
 
 # AI related dirs
 .jackknife
+.claude/settings.local.json
