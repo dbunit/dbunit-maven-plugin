@@ -23,6 +23,12 @@ tear down, export, and verify database state as part of your Maven build lifecyc
 The full documentation site, including the goal reference, examples, and the FAQ, is at
 https://dbunit.github.io/dbunit-maven-plugin/.
 
+== Working with Claude Code
+
+`.claude/settings.json` enables the https://github.com/dbunit/dbunit-claude-plugin[dbUnit Claude Code plugin],
+which holds the skills and agents that all dbUnit repositories share.
+Claude Code does not install it from there, so https://github.com/dbunit/dbunit-claude-plugin#install[install it once on each computer].
+
 == Thank You for Supporting Us
 image:https://img.shields.io/badge/Reviewed_by-Sourcery_AI-A11ED3?style=flat["Reviewed by Sourcery", link="https://sourcery.ai"]
 image:https://img.shields.io/badge/Reviewed_by-CodeRabbit-FF5A00?style=flat["Reviewed by CodeRabbit", link="https://coderabbit.ai"]
