@@ -52,7 +52,7 @@ reviews:
     - path: "src/changes/changes.xml"
       instructions: >-
         The Maven Changes changelog. New <action> entries go at the bottom of the current
-        release as one plain-text line each (a multi-line body breaks the announcement script).
+        release as one plain-text line each (a blank line inside one breaks the announcement).
         Populate dev, type (one of add, fix, update, remove), issue, system="github", and
         due-to. Dependabot entries are appended automatically by a workflow and keep their
         existing one-line shape.

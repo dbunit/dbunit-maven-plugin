@@ -7,7 +7,8 @@ https://github.com/dbunit/dbunit-maven-plugin/releases[GitHub Release].
 
 Pushing the tag starts the *Release to Maven Central* workflow (`.github/workflows/release.yml`):
 it verifies that the tag matches the version of `pom.xml`, builds and tests the tagged commit, signs the artifacts,
-deploys them to Maven Central, and creates the GitHub Release.
+deploys them to Maven Central, creates the GitHub Release, and posts the announcement.
+The text of the announcement comes from `changes.xml`.
 
 Do not deploy by hand, and do not use the Maven release plugin, which deploys too:
 Maven Central accepts each version only once.
@@ -26,11 +27,24 @@ Maven Central accepts each version only once.
 
 .. Set release date to today
 
+.. Write the description of the release.
+The announcement starts with it: "This release reflects a strong focus on <description>."
+The workflow refuses a release without a description, or with a blank line inside an action.
+
 . Build and test locally:
 +
 ----
 mvnw clean verify
 ----
+
+. Read the announcement, as the workflow posts it without a review:
++
+----
+mvnw changes:announcement-generate
+python .github/scripts/format-announcement.py --version x.y.z
+----
++
+The second command prints the post, or says why the workflow would refuse the release.
 
 . Commit files "release: Prep x.y.z"
 
@@ -83,15 +97,10 @@ It can take some minutes to appear.
 .. https://dbunit.github.io/dbunit-maven-plugin/changes.html has the release.
 Each push to `main` builds and publishes the site.
 
-. Post Announcement Discussion https://github.com/dbunit/dbunit-maven-plugin/discussions/categories/announcements
-.. Consider using the changes plugin's announcement-generate goal 
-+
-[source,bash]
-----
-mvnw changes:announcement-generate -Dchanges.version=theNewVersion
-----
-+
-Review and adjust the text as desired before using.
+. Pin the new post in
+https://github.com/dbunit/dbunit-maven-plugin/discussions/categories/announcements[Announcements], and unpin the
+post of the previous release.
+GitHub has no way to do this from a workflow; the summary of the *Release to Maven Central* run has the links.
 
 . Prepare next release in SCM
 .. Update pom.xml
