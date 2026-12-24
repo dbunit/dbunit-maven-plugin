@@ -28,5 +28,6 @@ For the full list of examples refer to the menu bar on the left top.
 
 * link:./examples/settings.html[Hide username/password in settings.xml.]
 
-A comprehensive and runnable example is available
-in link:https://github.com/dbunit/dbunit-maven-plugin/tree/master/src/example/[Git]
+A comprehensive example is available
+in link:https://github.com/dbunit/dbunit-maven-plugin/tree/master/src/example/[Git].
+To run it, replace `VERSION` in its `pom.xml` with the latest release of the plugin.
