@@ -71,7 +71,5 @@ Review and adjust the text as desired before using.
 . Prepare next release in SCM
 .. Update pom.xml
 ... Update to SNAPSHOT version
-.. Update src/example/pom.xml
-... Update to match new plugin (SNAPSHOT) version
 .. Update changes.xml with new SNAPSHOT entry
 .. Commit files "build: Set project version to x.y.z-SNAPSHOT"

@@ -438,6 +438,9 @@
           </pomIncludes>
           <cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
           <settingsFile>src/it/settings.xml</settingsFile>
+          <properties>
+            <dbunitMavenPluginVersion>${project.version}</dbunitMavenPluginVersion>
+          </properties>
         </configuration>
         <executions>
           <execution>
