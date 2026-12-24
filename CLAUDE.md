@@ -73,6 +73,7 @@ POM-based `<configuration>` still uses the bare field names unchanged.
 ## Claude Directives
 
 - Make assumptions and proceed without asking for confirmation on routine changes. If an action is destructive (e.g., deleting files), pause and ask.
+- The `CLAUDE.md` files of `dbunit-extension`, `dbunit-maven-plugin`, `dbunit-eclipse-plugin`, and `dbunit-claude-plugin` share their common rules: branches, writing, commits, commit messages, and GitHub.  When one of these changes here, offer the same change for the other three.
 
 ## Code Style
 
