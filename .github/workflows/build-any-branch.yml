@@ -1,7 +1,11 @@
 name: Build any branch
 
 on:
+  # Adds the manual "Run workflow" button
+  workflow_dispatch:
   push:
+    # Branches only: the release workflow builds and tests a release tag.
+    branches: ['**']
     paths-ignore:
       - 'src/site/**'
       - '**/*.adoc'
@@ -23,8 +27,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  compile-and-unit-test:
-    runs-on: ubuntu-latest
+  build-and-test:
+    # The newest runner image with a JDK 8. On ubuntu-latest, each build would have to download one.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -32,12 +37,29 @@ jobs:
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
+    # Before jdk-setup, whose JDK 21 then stays the default that runs the build.
+    - name: Set up JDK 8 for the example project
+      uses: actions/setup-java@v6
+      with:
+        java-version: '8'
+        distribution: 'temurin'
+        # For a runner image without a JDK 8, where this step downloads it. By default, a wrong
+        # signature only warns.
+        verify-signature: 'true'
     - uses: ./.github/actions/jdk-setup
-    - name: Compile and run unit tests
-      run: ${{ env.MAVEN_COMMAND }} ${{ env.MAVEN_CLI_COMMON }} clean test
-    - name: Upload target directory for reuse
+    - name: Build, and run the unit and integration tests
+      run: ${{ env.MAVEN_COMMAND }} ${{ env.MAVEN_CLI_COMMON }} clean verify
+    # The README promises Java 8 or later. The unit tests need Java 17 for JUnit 6, so only the
+    # example project, which runs the goals of the plugin in a Maven build, runs on Java 8.
+    - name: Run the integration tests on Java 8
+      run: ${{ env.MAVEN_COMMAND }} ${{ env.MAVEN_CLI_COMMON }} verify -DskipTests "-Dinvoker.javaHome=$JAVA_HOME_8_X64"
+    - name: Upload the test reports after a failure
+      if: ${{ failure() }}
       uses: actions/upload-artifact@v7
       with:
-        name: target-directory
-        path: target/
+        name: test-reports
+        path: |
+          target/surefire-reports/
+          target/invoker-reports/
+          target/it/build.log
         retention-days: 11
