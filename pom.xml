@@ -287,7 +287,7 @@
             <publishingServerId>central-publish</publishingServerId>
             <autoPublish>true</autoPublish>
             <waitUntil>published</waitUntil>
-            <deploymentName>dbunit-core</deploymentName>
+            <deploymentName>dbunit-maven-plugin</deploymentName>
           </configuration>
         </plugin>
         <plugin>
