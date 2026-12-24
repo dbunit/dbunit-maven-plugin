@@ -99,6 +99,12 @@ POM-based `<configuration>` still uses the bare field names unchanged.
   - `<ClassName>AT` for acceptance test class (AT)
   - `test<MethodName>_<StartingStateConditions>_<AssertedOutcome>` for test method names
   - Prefer to assert the actual object to an expected object vs individual fields on the object to individual values.
+- Writing:
+  - Use the active voice in all text: exception and log messages, JavaDoc, code comments, AssertJ `.as()` messages, site pages, `changes.xml` actions, commit messages, and issue and pull request text.  Name who or what acts: "Could not count the rows of table X", not "The rows of table X could not be counted"; "The plugin will not export the table", not "the table would not be exported".
+  - Pick the tense of a message by when it runs: "will not" when a check runs before the step it reports on ("The plugin will not export the table"), "did not" when it runs after that step, and "could not" for an attempt that failed ("Could not count the rows of table X").  Keep "would" for an outcome that a failing check prevents ("the data of 'audit' would replace that of 'orders'").
+  - A participle that works as an adjective or a label is fine, as in "a closed connection" or "rows left behind".
+  - Use the serial comma: in a list of three or more items, put a comma before the final "and" or "or" ("A, B, and C").  Two items take no comma ("A and B").
+  - In new site pages and in the messages of the plugin, write "the", not "you" or "your": "the dataset file", not "your dataset file".  Do not reword older text for this unless asked.
 
 - Commits:
   - Create atomic commits. One logical change per commit — if a session produces multiple unrelated fixes, commit each independently even if discovered together.
