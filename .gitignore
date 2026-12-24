@@ -12,6 +12,9 @@ dbunit.properties
 *.ipr
 *.iws
 
+# Python bytecode of the workflow scripts
+__pycache__
+
 # AI related dirs
 .jackknife
 .claude/settings.local.json
