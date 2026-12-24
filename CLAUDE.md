@@ -70,6 +70,13 @@ All Mojo parameters are bound to CLI properties with the `dbunit.` prefix to avo
 
 POM-based `<configuration>` still uses the bare field names unchanged.
 
+## Local Setup
+
+- Each computer needs one install of the plugin that holds the shared skills: `claude plugin marketplace add dbunit/dbunit-claude-plugin`, then `claude plugin install dbunit@dbunit`. `.claude/settings.json` enables it but does not install it. See [README.adoc](README.adoc).
+- `.claude/settings.local.json`, which Git ignores, holds the settings of one person under `"env"`. The [guide of the plugin](https://github.com/dbunit/dbunit-claude-plugin/blob/main/docs/skills.adoc#setup) has an example.
+  - `DBUNIT_PLANS_DIR`: the folder for findings plans and other review documents, outside the repository. When it is unset, the skills ask where to write them.
+  - `DBUNIT_BRANCH_PREFIX`: the start of the name of each new branch. When it is unset, Claude asks for it before creating the first branch, and saves it.
+
 ## Claude Directives
 
 - Make assumptions and proceed without asking for confirmation on routine changes. If an action is destructive (e.g., deleting files), pause and ask.
