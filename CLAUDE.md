@@ -131,17 +131,27 @@ POM-based `<configuration>` still uses the bare field names unchanged.
     - GitHub's "Rebase and merge" gives every commit a new hash.  Before rebasing a branch that was cut from the merged branch, compare main with the old tip of the merged branch (`git diff`).  When the merged content is equal, move only the branch's own commits: `git rebase --onto origin/main <old tip of the merged branch>`.
 
 - Commit Messages:
-  - Adhere strictly to de facto standard Git commit message formatting.
-  - Use Conventional Commits format.
-  - **Commit Types:** `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `perf:`
-  - **Scopes:** any of the database names, `assertion`, `pom`, `log`, `docker`, `database`, `dataset`, `metadata`, `resultset`, `scripts`, `site`, `statement`, `search`
-  - Capitalize the first word after the type and scope.
-  - You may suggest additional CC commit types and scopes when encountering situations where the changes do not fit into the approved lists above.
-  - Reference GitHub issues in the commit footer with `Refs: <issue-number>` (e.g. `Refs: 123`).  Do not use a # before the number.
-  - Do not put the issue number in the message topic.
-  - Use * for bullets, not -.
-  - Do not refer to files that are not committed.
-  - Commit messages must only describe the final code state within that specific commit. Never include references to intermediate fixes, internal feedback loops, or temporary issues introduced and resolved during development (e.g., do not write "fixed typo" or "fixed issue X from review" if the original mistake is not part of the permanent git history).
+  - Adhere strictly to de facto standard Git commit message formatting: a subject line, one blank line, the body, one blank line, then the footer.  Line wrapping is the rule most often missed.
+  - Subject line:
+    - Use Conventional Commits format: `type(scope): Description`.  The scope is optional.
+    - Keep the whole line, including the `type(scope): ` prefix, to 72 characters or fewer.  Aim for 50 or fewer when the meaning stays clear.  A `fixup! `, `amend! ` or `squash! ` prefix that git generates does not count.
+    - Capitalize the first word after the colon, use the imperative mood ("Add", not "Added" or "Adds"), and do not end the line with a period.
+    - Do not put the issue number in the subject line.
+    - **Commit Types:** `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `perf:`
+    - **Scopes:** any of the database names, `assertion`, `pom`, `log`, `docker`, `database`, `dataset`, `metadata`, `resultset`, `scripts`, `site`, `statement`, `search`
+    - When no listed type or scope fits, use the closest one and suggest the addition in the reply.
+    - Mark a breaking change with `!` immediately before the colon (e.g. `feat!: Remove the deprecated parameters`) and add a `BREAKING-CHANGE:` footer.  A change is breaking when it removes or changes public API, the parameters of a goal included, a default, or documented behavior that users of the last release rely on.  A fix of wrong or undocumented behavior is not breaking, even when a user relied on it; its changes.xml action says what such a user must change.  A change to unreleased code is not breaking.
+  - Body:
+    - Explain *what* changed and *why*, rather than *how*.  An optional short paragraph before the bullets can give the why.
+    - Write one bullet per change with `*`, never `-`.  Start each bullet with an imperative verb, end it with a period, and leave no blank lines between bullets.
+    - Wrap every line at 72 characters or fewer.  Indent each wrapped bullet line by two spaces so it lines up with the bullet text.
+    - Use plain text: no Markdown other than the `*` bullets (no backticks, bold, headings, links or code fences) and no conversational filler such as "This commit ...".
+    - Commit messages must only describe the final code state within that specific commit. Never include references to intermediate fixes, internal feedback loops, or temporary issues introduced and resolved during development (e.g., do not write "fixed typo" or "fixed issue X from review" if the original mistake is not part of the permanent git history).
+    - Do not refer to files that are not committed.
+  - Footer:
+    - Put every footer line in one block with no blank lines inside it, set off from the body by one blank line.  Otherwise git stops recognizing them as trailers.
+    - Order the lines `BREAKING-CHANGE: <description>`, `Refs: <issue-number>`, then any `Co-Authored-By:` trailers, copied exactly as the environment gives them.  Wrap a line longer than 72 characters and indent its continuation by two spaces.
+    - Reference each GitHub issue on its own line as `Refs: <issue-number>` (e.g. `Refs: 123`) with no `#`, because `.gitbugtraq` links `Refs: \d+`.  Omit the line when there is no issue.
 
 - Java:
   - Use Eclipse code formatter settings file `java-codestyle-formatter.xml` when modifying or creating files (in dbUnit)
