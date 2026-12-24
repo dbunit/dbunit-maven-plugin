@@ -209,6 +209,8 @@ POM-based `<configuration>` still uses the bare field names unchanged.
 
 Log files: All test output is written to log files in `target` directory. When a test failure needs deeper investigation, grep this file for the exception rather than relying solely on Failsafe report summaries.
 
+The index of search.maven.org is out of date: in December 2026, its newest dbUnit was 3.0.0. To see whether Maven Central has an artifact, read `https://repo1.maven.org/maven2/<group as a path>/<artifact>/maven-metadata.xml`.
+
 ## Jackknife
 
 - When you need to inspect, decompile, or find classes in jar dependencies,
