@@ -120,6 +120,15 @@ POM-based `<configuration>` still uses the bare field names unchanged.
   - One topic per commit (one component and behavior). Never combine unrelated fixes, and never split one fix across commits.
   - Before reporting work done, review `git log --oneline main..HEAD` for the new commits: each must be a distinct topic, and any that redoes an earlier branch commit must be turned into a fixup! of it.
   - When renaming files, always use `git mv` instead of `git delete` followed by `git add`.
+  - History rewrites (squashing a branch's commits):
+    - Squash only churn on one topic: a later commit that redoes, corrects or extends an earlier commit's change to the same component and behavior. Keep distinct fixes as separate commits, even under one issue; an issue number is not a topic.
+    - Never rewrite main, tags or released commits.
+    - Keep the authors of contributor and bot commits. Fold such a commit into another author's only when maintainer approves the pair; then the contributor stays author and the other author goes in a Co-Authored-By trailer.
+    - A squashed commit keeps its oldest member's author date, and its message describes the combined final state with the members' trailers deduplicated in one footer block.
+    - Before moving the branch: create a backup branch, verify the new tip's tree equals the old tip's, and compile every commit whose tree changed. A conflict-free replay does not prove that the commits in between still build.
+    - An autosquash of only `fixup!` and `amend!` commits needs less: compile each commit that absorbed one, run the test classes it touches, and run the unit suite at the tip.  Compile the later commits too only when a fixup renames or removes something they use.
+    - Do not push a rewritten branch unless told to; it needs `--force-with-lease`.
+    - GitHub's "Rebase and merge" gives every commit a new hash.  Before rebasing a branch that was cut from the merged branch, compare main with the old tip of the merged branch (`git diff`).  When the merged content is equal, move only the branch's own commits: `git rebase --onto origin/main <old tip of the merged branch>`.
 
 - Commit Messages:
   - Adhere strictly to de facto standard Git commit message formatting.
