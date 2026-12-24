@@ -193,7 +193,7 @@ POM-based `<configuration>` still uses the bare field names unchanged.
 - dbUnit Maven Plugin Specific Items:
 
   - Monitor a branch's coding work-in-progress CI pipeline build result at <https://github.com/dbunit/dbunit-maven-plugin/actions/workflows/build-any-branch.yml> for issues to correct.
-  - Monitor a branch's documentation site-publish work-in-progress CI pipeline build result at <https://github.com/dbunit/dbunit-maven-plugin/actions/workflows/publish-docs.yml> for issues to correct.
+  - A push publishes the documentation site from main only, so check a branch's site changes with a local build (`./mvnw clean package site -DskipTests`).  After the merge, monitor the build result at <https://github.com/dbunit/dbunit-maven-plugin/actions/workflows/publish-docs.yml> for issues to correct.
   - When adding or adapting a step of a CI workflow, run the exact command of every changed step locally first.  A step that only fills a cache or resolves dependencies can run tests too, and fail the job.
 
 ## Troubleshooting
