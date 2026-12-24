@@ -168,6 +168,7 @@ POM-based `<configuration>` still uses the bare field names unchanged.
 - GitHub
   - When creating a github issue, set the applicable labels, assignee, and issue type, and milestone as best can determine.  ask if needed.
   - Do not create GitHub issues for verification-type tasks, only create them for features, bugs, and file changing actions.
+  - A documentation-only change gets no new issue and no changes.xml action, even when a release has the text: a change to only site pages, the README, JavaDoc, or code comments.  When an issue already exists, the commit refers to it.  When the text is right and the code is wrong, it is a code fix and gets both.
   - In issues, do not refer to files that are not committed.
   - Do not push commits unless told to.
   - Do not open pull requests unless told to, as it prematurely uses the very limited code review services; the user knows when it is ready for that.
