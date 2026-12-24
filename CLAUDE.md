@@ -138,7 +138,8 @@ POM-based `<configuration>` still uses the bare field names unchanged.
     - Keep the whole line, including the `type(scope): ` prefix, to 72 characters or fewer.  Aim for 50 or fewer when the meaning stays clear.  A `fixup! `, `amend! ` or `squash! ` prefix that git generates does not count.
     - Capitalize the first word after the colon, use the imperative mood ("Add", not "Added" or "Adds"), and do not end the line with a period.
     - Do not put the issue number in the subject line.
-    - **Commit Types:** `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `perf:`
+    - **Commit Types:** `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `perf:`, `release:`
+    - `release:` takes no scope and is only for the release prep, `release: Prep <version>` (the pom version, `project.build.outputTimestamp` set to the current UTC time, and the changes.xml release element).  The version bump after a release is `build: Set project version to <version>-SNAPSHOT`, together with the plugin version in `src/example/pom.xml` and a changes.xml release element.
     - **Scopes:** any of the database names, `assertion`, `pom`, `log`, `docker`, `database`, `dataset`, `metadata`, `resultset`, `scripts`, `site`, `statement`, `search`
     - When no listed type or scope fits, use the closest one and suggest the addition in the reply.
     - Mark a breaking change with `!` immediately before the colon (e.g. `feat!: Remove the deprecated parameters`) and add a `BREAKING-CHANGE:` footer.  A change is breaking when it removes or changes public API, the parameters of a goal included, a default, or documented behavior that users of the last release rely on.  A fix of wrong or undocumented behavior is not breaking, even when a user relied on it; its changes.xml action says what such a user must change.  A change to unreleased code is not breaking.

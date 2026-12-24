@@ -15,7 +15,7 @@ you can use it by performing the manual file edits first then running the releas
 
 .. Set version to release version
 
-.. Set `<project.build.outputTimestamp>` property to the release timestamp, typically today's date with midnight time
+.. Set `<project.build.outputTimestamp>` property to the current UTC time, such as 2026-12-15T21:30:00Z
 
 . Update changes.xml
 
@@ -23,7 +23,7 @@ you can use it by performing the manual file edits first then running the releas
 
 .. Set release date to today
 
-. Commit files "Prep release x.y.z"
+. Commit files "release: Prep x.y.z"
 
 . Tag the commit; prefix release number with "plugin-"
 
@@ -74,3 +74,4 @@ Review and adjust the text as desired before using.
 .. Update src/example/pom.xml
 ... Update to match new plugin (SNAPSHOT) version
 .. Update changes.xml with new SNAPSHOT entry
+.. Commit files "build: Set project version to x.y.z-SNAPSHOT"
