@@ -2,12 +2,15 @@
 
 == Overview
 
-The following steps describe how to release the dbUnit Maven Plugin.
-While the Maven release plugin automates steps such as version change, commit, and deploy,
-the dbUnit Maven Plugin has manual file information update steps that are outside of its scope.
+A release publishes the plugin to Maven Central, and creates a
+https://github.com/dbunit/dbunit-maven-plugin/releases[GitHub Release].
 
-While the below steps do not use the Maven release plugin,
-you can use it by performing the manual file edits first then running the release plugin steps.
+Pushing the tag starts the *Release to Maven Central* workflow (`.github/workflows/release.yml`):
+it verifies that the tag matches the version of `pom.xml`, builds and tests the tagged commit, signs the artifacts,
+deploys them to Maven Central, and creates the GitHub Release.
+
+Do not deploy by hand, and do not use the Maven release plugin, which deploys too:
+Maven Central accepts each version only once.
 
 == Release Steps
 
@@ -23,40 +26,62 @@ you can use it by performing the manual file edits first then running the releas
 
 .. Set release date to today
 
+. Build and test locally:
++
+----
+mvnw clean verify
+----
+
 . Commit files "release: Prep x.y.z"
 
-. Tag the commit; prefix release number with "plugin-"
-
-. Push the commit
-
-. Build and deploy the release
+. Tag the commit; prefix release number with "plugin-":
 +
 ----
-mvnw clean
-mvnw deploy -Prelease
+git tag plugin-x.y.z
 ----
 
-. Build and deploy the site
-
-.. Build site:
+. Push the commit and the tag together:
 +
 ----
-mvnw site
+git push --atomic origin main plugin-x.y.z
 ----
++
+The tag starts the release.
+With `--atomic`, GitHub refuses the tag too when it refuses the push of `main`.
 
-.. Review site results for issues and correct as necessary
+. Watch https://github.com/dbunit/dbunit-maven-plugin/actions/workflows/release.yml.
++
+If the deployment step itself failed, look for the version at
+https://central.sonatype.com/publishing/deployments first.
+The step waits until Maven Central has published the version, so it can fail after the version is out.
+When the deployment there is still in progress, wait until it is published or has failed.
++
+If Maven Central does not have the version, the workflow has published nothing.
+When the cause was temporary, such as a network failure, run the failed jobs again.
+Otherwise:
 
-.. Publish: 
-Commits to master automatically build the site and publish to GitHub pages.
-
-*** Historical: Deploy to SourceForge;
-reference how-to:
-link:http://maven.apache.org/plugins/maven-site-plugin/examples/site-deploy-to-sourceforge.net.html[Deploying to sourceforge.net]
+.. Fix the cause on `main` in a new commit.
+.. Move the tag to the fixed commit, locally and on GitHub, and push both:
 +
 ----
-ssh -t sf-username,dbunit@shell.sourceforge.net create
-mvnw site:deploy
+git tag -d plugin-x.y.z
+git push origin :refs/tags/plugin-x.y.z
+git tag plugin-x.y.z
+git push --atomic origin main plugin-x.y.z
 ----
+
++
+If Maven Central has the version, keep the tag, and do not run the `release` job again:
+Maven Central would refuse the second deployment.
+When only a later job failed, run the failed jobs again.
+Otherwise, create the GitHub Release and the announcement by hand.
+
+. Confirm the release:
+.. https://github.com/dbunit/dbunit-maven-plugin/releases has the GitHub Release.
+.. https://repo1.maven.org/maven2/org/dbunit/dbunit-maven-plugin/ has the version.
+It can take some minutes to appear.
+.. https://dbunit.github.io/dbunit-maven-plugin/changes.html has the release.
+Each push to `main` builds and publishes the site.
 
 . Post Announcement Discussion https://github.com/dbunit/dbunit-maven-plugin/discussions/categories/announcements
 .. Consider using the changes plugin's announcement-generate goal 
