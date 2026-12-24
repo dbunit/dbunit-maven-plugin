@@ -171,6 +171,12 @@ POM-based `<configuration>` still uses the bare field names unchanged.
   - A documentation-only change gets no new issue and no changes.xml action, even when a release has the text: a change to only site pages, the README, JavaDoc, or code comments.  When an issue already exists, the commit refers to it.  When the text is right and the code is wrong, it is a code fix and gets both.
   - In issues, do not refer to files that are not committed.
   - Pass `--paginate` to a `gh api` call that lists something: without it, the call returns only the first 30 items and does not say so.
+  - When a commit with a `Refs:` line lands on a working branch, a cherry-picked commit included, set three fields of that issue right then, without asking: do not leave them for the release.
+    - Milestone: the release the branch ships in, which is the next minor release for a branch from main, or the next patch when the maintainer plans one.  Ask when no open milestone fits.
+    - Project Status: In progress.
+    - Assignee: the commit's author.
+    - For an issue that is already closed, change only the milestone, and only to an earlier release.
+    - Ask before any other change to an issue.
   - Do not push commits unless told to.
   - Do not open pull requests unless told to, as it prematurely uses the very limited code review services; the user knows when it is ready for that.
   - Do not reply to PR feedback until after the code is pushed.
