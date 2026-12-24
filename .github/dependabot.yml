@@ -12,6 +12,10 @@ updates:
       default-days: 7
     open-pull-requests-limit: 10
     groups:
+      # The Maven API and the Maven that the wrapper runs, which share one version
+      maven-core:
+        patterns:
+          - "org.apache.maven:*"
       # Maven build and reporting plugins
       maven-plugins:
         patterns:
@@ -27,15 +31,6 @@ updates:
           - "org.hamcrest:*"
           - "org.assertj:*"
         update-types: ["minor", "patch"]
-      # JDBC drivers and embedded databases used in integration tests
-      jdbc-drivers:
-        patterns:
-          - "*:*jdbc*"
-          - "com.h2database:*"
-          - "org.postgresql:*"
-          - "com.mysql:*"
-          - "org.hsqldb:*"
-          - "org.apache.derby:*"
 
   # -----------------------------------------------------------------------
   # GitHub Actions — daily, all actions grouped into one PR.
