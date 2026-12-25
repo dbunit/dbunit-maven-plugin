@@ -20,6 +20,7 @@
  */
 package org.dbunit.mojo;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.File;
@@ -246,5 +247,88 @@ public class CompareMojoTest extends AbstractDbUnitMojoTest
         mojo.src = new File(p.getProperty("xmlDataSourceFlat"));
         mojo.format = "flat";
         mojo.execute();
+    }
+
+    /**
+     * Tests that sort=true works with a tables filter when
+     * replacementDataSetClass is set.
+     */
+    @Test
+    public void testExecute_sortTrueWithTablesAndReplacementDataSetClass_comparisonSucceeds()
+            throws Exception
+    {
+        insertPersonData();
+
+        final Table table = new Table();
+        table.setName("person");
+
+        final CompareMojo mojo = newSortingReplacementMojo();
+        mojo.tables = new Table[]{table};
+
+        assertThatCode(mojo::execute)
+            .as("The goal should sort a filtered table when a replacement class is set.")
+            .doesNotThrowAnyException();
+    }
+
+    /**
+     * Tests that sort=true works with a query whose rows have another order
+     * than the dataset when replacementDataSetClass is set.
+     */
+    @Test
+    public void testExecute_sortTrueWithQueriesAndReplacementDataSetClass_comparisonSucceeds()
+            throws Exception
+    {
+        insertPersonData();
+
+        final Query query = new Query();
+        query.setName("person");
+        query.setSql("SELECT * FROM person ORDER BY id DESC");
+
+        final CompareMojo mojo = newSortingReplacementMojo();
+        mojo.queries = new Query[]{query};
+
+        assertThatCode(mojo::execute)
+            .as("The goal should sort the rows of a query when a replacement class is set.")
+            .doesNotThrowAnyException();
+    }
+
+    /**
+     * Tests that a filtered table with more rows than the dataset fails the
+     * goal when replacementDataSetClass is set.
+     */
+    @Test
+    public void testExecute_moreRowsInFilteredTableAndReplacementDataSetClass_throwsMojoFailureException()
+            throws Exception
+    {
+        insertPersonData();
+
+        final Table table = new Table();
+        table.setName("person");
+
+        final CompareMojo mojo = newSortingReplacementMojo();
+        mojo.sort = false;
+        mojo.src = new File(p.getProperty("xmlDataSourcePerson1"));
+        mojo.tables = new Table[]{table};
+
+        assertThatThrownBy(mojo::execute)
+            .as("The goal should notice a row that only the filtered table has.")
+            .isInstanceOf(MojoFailureException.class)
+            .hasMessageContaining("row count (table=person)");
+    }
+
+    private CompareMojo newSortingReplacementMojo()
+    {
+        final Properties dbconfig = new Properties();
+        dbconfig.setProperty("resultSetTableFactory",
+                "org.dbunit.database.CachedResultSetTableFactory");
+
+        final CompareMojo mojo = new CompareMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.dbconfig = dbconfig;
+        mojo.src = new File(p.getProperty("xmlDataSource"));
+        mojo.format = "xml";
+        mojo.sort = true;
+        mojo.replacementDataSetClass = NullReplacementDataSet.class.getName();
+        return mojo;
     }
 }
