@@ -28,6 +28,7 @@ import java.sql.ResultSet;
 import java.util.Properties;
 
 import org.apache.maven.plugin.MojoExecutionException;
+import org.dbunit.database.ForwardOnlyResultSetTableFactory;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -113,5 +114,16 @@ public class AbstractDbUnitMojoConnectionTest extends AbstractDbUnitMojoTest
         final ResultSet rs = c.createStatement().executeQuery("select count(*) from person");
         rs.next();
         assertThat(rs.getInt(1)).as("Person count after CLEAN_INSERT with dbconfig properties.").isEqualTo(2);
+    }
+
+    /**
+     * Tests that a goal does not keep the rows in memory by default.
+     */
+    @Test
+    public void testCreateDefaultTableFactory_operationGoal_returnsForwardOnlyFactory()
+    {
+        assertThat(new OperationMojo().createDefaultTableFactory())
+            .as("The operation goal should read with forward-only tables by default.")
+            .isInstanceOf(ForwardOnlyResultSetTableFactory.class);
     }
 }

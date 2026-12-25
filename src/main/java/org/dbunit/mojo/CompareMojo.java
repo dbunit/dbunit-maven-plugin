@@ -32,13 +32,14 @@ import org.dbunit.ant.AbstractStep;
 import org.dbunit.ant.Compare;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
+import org.dbunit.database.CachedResultSetTableFactory;
 import org.dbunit.database.DatabaseConfig;
 import org.dbunit.database.ForwardOnlyResultSetTableFactory;
 import org.dbunit.database.IDatabaseConnection;
+import org.dbunit.database.IResultSetTableFactory;
 import org.dbunit.database.QueryDataSet;
 import org.dbunit.dataset.CachedDataSet;
 import org.dbunit.dataset.CompositeDataSet;
-import org.dbunit.dataset.ForwardOnlyDataSet;
 import org.dbunit.dataset.IDataSet;
 import org.dbunit.dataset.ITable;
 import org.dbunit.dataset.SortedTable;
@@ -76,7 +77,10 @@ public class CompareMojo extends AbstractDbUnitMojo
     protected String format;
 
     /**
-     * sort.
+     * Sort the rows of the dataset and of the database before the comparison,
+     * so that their order does not matter. The goal sorts the dataset by the
+     * columns in the order of the dataset file, and the database by the columns
+     * in the order of the table, so both must have the same order.
      *
      * @since 1.0
      */
@@ -139,6 +143,7 @@ public class CompareMojo extends AbstractDbUnitMojo
             final IDatabaseConnection connection = createConnection();
             try
             {
+                checkTableFactory(connection.getConfig());
                 if (replacementDataSetClass == null)
                 {
                     compareWithoutReplacement(connection);
@@ -156,10 +161,50 @@ public class CompareMojo extends AbstractDbUnitMojo
                     "The database does not match the dataset file " + src
                             + ": " + e.getMessage(),
                     e);
+        } catch (final MojoFailureException e)
+        {
+            throw e;
         } catch (final Exception e)
         {
             throw new MojoExecutionException(
                     "Error executing DbUnit comparison.", e);
+        }
+    }
+
+    /**
+     * Creates the factory of cached tables, as a forward-only table cannot
+     * count its rows. The comparison would then not notice rows that only the
+     * database has, and could not sort.
+     *
+     * @return The factory of cached tables.
+     */
+    @Override
+    IResultSetTableFactory createDefaultTableFactory()
+    {
+        return new CachedResultSetTableFactory();
+    }
+
+    /**
+     * Refuses the factory of forward-only tables. They cannot count their
+     * rows, so the comparison would not notice rows that only the database
+     * has.
+     *
+     * @param config The configuration of the connection.
+     * @throws MojoFailureException If dbconfig sets that factory.
+     */
+    private void checkTableFactory(final DatabaseConfig config)
+            throws MojoFailureException
+    {
+        final Object factory = config
+                .getProperty(DatabaseConfig.PROPERTY_RESULTSET_TABLE_FACTORY);
+        if (factory instanceof ForwardOnlyResultSetTableFactory)
+        {
+            throw new MojoFailureException(
+                    "The plugin will not compare: the resultSetTableFactory "
+                            + factory.getClass().getName()
+                            + " in dbconfig cannot count rows. Set "
+                            + CachedResultSetTableFactory.class.getName()
+                            + " for the compare goal.");
         }
     }
 
@@ -243,15 +288,6 @@ public class CompareMojo extends AbstractDbUnitMojo
      * Builds an actual dataset restricted to the configured {@link #tables}
      * and {@link #queries}.
      *
-     * <p>With the {@link ForwardOnlyResultSetTableFactory}, this method wraps
-     * the {@link QueryDataSet} in a {@link ForwardOnlyDataSet}. The underlying
-     * {@code QueryTableIterator} then uses {@code nextWithoutClosing()} while
-     * the {@link CompositeDataSet} reads it, which keeps the result set tables
-     * accessible for the comparison. This method does not wrap the tables of
-     * another factory, because a {@link ForwardOnlyDataSet} hides their row
-     * count, which the comparison and the sorting need. The {@link Compare} Ant
-     * task follows the same rule.
-     *
      * @param connection the database connection to query
      * @return the filtered actual dataset
      * @throws Exception on any dataset or SQL error
@@ -274,14 +310,7 @@ public class CompareMojo extends AbstractDbUnitMojo
                 queryDataSet.addTable(query.getName(), query.getSql());
             }
         }
-        final Object factory = connection.getConfig()
-                .getProperty(DatabaseConfig.PROPERTY_RESULTSET_TABLE_FACTORY);
-        final boolean forwardOnly =
-                factory instanceof ForwardOnlyResultSetTableFactory;
-        final IDataSet dataSet = forwardOnly
-                ? new ForwardOnlyDataSet(queryDataSet)
-                : queryDataSet;
-        return new CompositeDataSet(new IDataSet[]{dataSet});
+        return new CompositeDataSet(new IDataSet[]{queryDataSet});
     }
 
     /**

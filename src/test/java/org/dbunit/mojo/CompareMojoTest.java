@@ -26,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.File;
 import java.util.Properties;
 
-import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
@@ -66,7 +65,7 @@ public class CompareMojoTest extends AbstractDbUnitMojoTest
      * Tests that a comparison against an empty DB (while expecting rows) throws.
      */
     @Test
-    public void testExecute_emptyDbVsNonEmptyDataset_throwsMojoExecutionException()
+    public void testExecute_emptyDbVsNonEmptyDataset_throwsMojoFailureException()
     {
         // DB is empty after setUp — comparing against 2-row dataset must fail
         final CompareMojo mojo = new CompareMojo();
@@ -75,8 +74,8 @@ public class CompareMojoTest extends AbstractDbUnitMojoTest
         mojo.format = "xml";
 
         assertThatThrownBy(mojo::execute)
-            .as("Comparison against empty DB should throw MojoExecutionException.")
-            .isInstanceOf(MojoExecutionException.class);
+            .as("Comparison against empty DB should throw MojoFailureException.")
+            .isInstanceOf(MojoFailureException.class);
     }
 
     /**
@@ -105,11 +104,8 @@ public class CompareMojoTest extends AbstractDbUnitMojoTest
     }
 
     /**
-     * Tests that sort=true succeeds when DB data matches dataset.
-     *
-     * <p>Requires {@code CachedResultSetTableFactory} because the default
-     * {@code ForwardOnlyResultSetTableFactory} does not support {@code getRowCount()},
-     * which {@code SortedTable} requires to sort rows.
+     * Tests that sort=true succeeds when DB data matches dataset, and dbconfig
+     * sets {@code CachedResultSetTableFactory}.
      */
     @Test
     public void testExecute_sortTrue_comparisonSucceeds() throws Exception
@@ -330,5 +326,71 @@ public class CompareMojoTest extends AbstractDbUnitMojoTest
         mojo.sort = true;
         mojo.replacementDataSetClass = NullReplacementDataSet.class.getName();
         return mojo;
+    }
+
+    /**
+     * Tests that rows that only the database has fail the goal without a table
+     * factory in dbconfig.
+     */
+    @Test
+    public void testExecute_moreRowsInDatabaseThanInDataset_throwsMojoFailureException()
+            throws Exception
+    {
+        insertPersonData();
+
+        final CompareMojo mojo = new CompareMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.src = new File(p.getProperty("xmlDataSourcePerson1"));
+        mojo.format = "xml";
+
+        assertThatThrownBy(mojo::execute)
+            .as("The goal should notice a row that only the database has.")
+            .isInstanceOf(MojoFailureException.class)
+            .hasMessageContaining("row count (table=person)");
+    }
+
+    /**
+     * Tests that sort=true works without a table factory in dbconfig.
+     */
+    @Test
+    public void testExecute_sortTrueWithoutTableFactory_comparisonSucceeds()
+            throws Exception
+    {
+        insertPersonData();
+
+        final CompareMojo mojo = new CompareMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.src = new File(p.getProperty("xmlDataSource"));
+        mojo.format = "xml";
+        mojo.sort = true;
+
+        assertThatCode(mojo::execute)
+            .as("The goal should sort without a table factory in dbconfig.")
+            .doesNotThrowAnyException();
+    }
+
+    /**
+     * Tests that the goal refuses a table factory that cannot count rows, as it
+     * would not notice rows that only the database has.
+     */
+    @Test
+    public void testExecute_forwardOnlyTableFactory_throwsMojoFailureException()
+            throws Exception
+    {
+        insertPersonData();
+
+        final Properties dbconfig = new Properties();
+        dbconfig.setProperty("resultSetTableFactory",
+                "org.dbunit.database.ForwardOnlyResultSetTableFactory");
+        final CompareMojo mojo = new CompareMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.dbconfig = dbconfig;
+        mojo.src = new File(p.getProperty("xmlDataSourcePerson1"));
+        mojo.format = "xml";
+
+        assertThatThrownBy(mojo::execute)
+            .as("The goal should refuse a table factory that cannot count rows.")
+            .isInstanceOf(MojoFailureException.class)
+            .hasMessageContaining("cannot count rows");
     }
 }

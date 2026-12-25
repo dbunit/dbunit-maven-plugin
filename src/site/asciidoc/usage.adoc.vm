@@ -93,10 +93,10 @@ accepted for backwards compatibility, but `<dbconfig>` values always take preced
 [...]
 ----
 
-*Note:* The `sort` option of the `compare` goal requires a result-set table factory that supports
-random access. Set `resultSetTableFactory` to `org.dbunit.database.CachedResultSetTableFactory`
-in `<dbconfig>` when using `<sort>true</sort>`; the default `ForwardOnlyResultSetTableFactory`
-does not support the `getRowCount()` call that sorting requires.
+*Note:* The `compare` goal reads each table that it compares into memory, with the
+`CachedResultSetTableFactory`. The other goals use the `ForwardOnlyResultSetTableFactory`.
+The `compare` goal refuses that one as the `resultSetTableFactory` in `<dbconfig>`: it cannot
+count rows, so the goal would not notice rows that only the database has, and could not sort.
 
 == Token Replacement in Datasets
 

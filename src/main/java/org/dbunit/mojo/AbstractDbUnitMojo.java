@@ -37,6 +37,7 @@ import org.dbunit.database.DatabaseConnection;
 import org.dbunit.database.ForwardOnlyResultSetTableFactory;
 import org.dbunit.database.IDatabaseConnection;
 import org.dbunit.database.IMetadataHandler;
+import org.dbunit.database.IResultSetTableFactory;
 import org.dbunit.dataset.datatype.IDataTypeFactory;
 
 /**
@@ -310,7 +311,7 @@ public abstract class AbstractDbUnitMojo extends AbstractMojo
         config.setProperty(DatabaseConfig.PROPERTY_ESCAPE_PATTERN,
                 escapePattern);
         config.setProperty(DatabaseConfig.PROPERTY_RESULTSET_TABLE_FACTORY,
-                new ForwardOnlyResultSetTableFactory());
+                createDefaultTableFactory());
 
         // Setup data type factory
         final IDataTypeFactory dataTypeFactory = (IDataTypeFactory) Class
@@ -325,6 +326,18 @@ public abstract class AbstractDbUnitMojo extends AbstractMojo
                 metadataHandler);
 
         getLog().debug("DatabaseConfig initialized from properties=" + config);
+    }
+
+    /**
+     * Creates the table factory that the goal uses when {@link #dbconfig} does
+     * not set one.
+     *
+     * @return The factory of forward-only tables, which do not keep their rows
+     *         in memory.
+     */
+    IResultSetTableFactory createDefaultTableFactory()
+    {
+        return new ForwardOnlyResultSetTableFactory();
     }
 
     /**
