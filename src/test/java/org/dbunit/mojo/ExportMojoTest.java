@@ -189,6 +189,27 @@ public class ExportMojoTest extends AbstractDbUnitMojoTest
     }
 
     /**
+     * Tests that excludes works when the schema parameter has another case
+     * than the schema in the database.
+     */
+    @Test
+    public void testExecute_excludesWithSchemaInAnotherCase_excludedTableAbsentFromExport() throws Exception
+    {
+        final File exportFile = new File(getBasedir(), "target/test-export-excludes-schema.xml");
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.schema = "public";
+        mojo.dest = exportFile;
+        mojo.format = "xml";
+        mojo.excludes = new String[]{"(?i)address"};
+        mojo.execute();
+
+        final String content = new String(Files.readAllBytes(exportFile.toPath()), StandardCharsets.UTF_8);
+        assertThat(content).as("Export with excludes should contain the person table of the schema.").containsIgnoringCase("person");
+        assertThat(content).as("Export with excludes should not contain the excluded table of the schema.").doesNotContainIgnoringCase("address");
+    }
+
+    /**
      * Tests that excludeEmptyTables=true prevents tables with no rows from appearing in the export.
      */
     @Test

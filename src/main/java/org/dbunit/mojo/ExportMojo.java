@@ -200,7 +200,9 @@ public class ExportMojo extends AbstractDbUnitMojo
         final String[] tableTypes = (String[]) connection.getConfig()
                 .getProperty(DatabaseConfig.PROPERTY_TABLE_TYPE);
         final DatabaseMetaData meta = con.getMetaData();
-        try (final ResultSet rs = meta.getTables(null, schema, "%", tableTypes))
+        // The connection has the schema in the case that the database uses
+        final String databaseSchema = connection.getSchema();
+        try (final ResultSet rs = meta.getTables(null, databaseSchema, "%", tableTypes))
         {
             while (rs.next())
             {
