@@ -143,11 +143,17 @@ auto-discovers all tables via JDBC metadata. Use `<excludes>` and/or
 Both parameters are ignored when `<tables>` or `<queries>` are set.
 The goal fails when the two parameters leave no table to export.
 
+With `<ordered>`, the goal also follows the foreign keys to the tables that the two parameters leave out.
+It fails with a `CyclicTablesDependencyException` when they lead back to an exported table.
+When each such cycle has only one exported table, set `skipCycleCheck` to `true` in `<dbconfig>`.
+The goal does not put two exported tables of the same cycle in the order of their foreign keys then.
+
 === Excluding tables by name pattern (`excludes`)
 
 The `<excludes>` parameter accepts a list of Java regular expression patterns matched
 against the table name as returned by JDBC metadata.
 Table name case is database-specific (e.g. HSQLDB and many others return uppercase names).
+The name never has the schema, even when `qualifiedTableNames` in `<dbconfig>` adds it to the export.
 Use the `(?i)` prefix for case-insensitive matching.
 
 [source,xml]
