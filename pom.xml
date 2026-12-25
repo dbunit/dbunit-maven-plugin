@@ -8,7 +8,7 @@
   <packaging>maven-plugin</packaging>
 
   <name>dbUnit Maven Plugin</name>
-  <url>http://dbunit.sourceforge.net/dbunit-maven-plugin/</url>
+  <url>https://dbunit.github.io/dbunit-maven-plugin/</url>
   <inceptionYear>2006</inceptionYear>
   <description>
     Use this plugin to invoke dbUnit utilities.
@@ -482,7 +482,7 @@
             <toAddress implementation="java.lang.String">dbunit-developer@lists.sourceforge.net</toAddress>
             <toAddress implementation="java.lang.String">dbunit-user@lists.sourceforge.net</toAddress>
           </toAddresses>
-          <urlDownload>http://dbunit.sourceforge.net/repos.html</urlDownload>
+          <urlDownload>https://central.sonatype.com/artifact/org.dbunit/dbunit-maven-plugin</urlDownload>
           <issueLinkTemplatePerSystem>
             <sftickets><![CDATA[https://sourceforge.net/p/dbunit/plugintickets/%ISSUE%]]></sftickets>
             <sfmerges><![CDATA[https://sourceforge.net/p/dbunit/dbunit-maven-plugin/merge-requests/%ISSUE%]]></sfmerges>
