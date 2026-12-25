@@ -312,4 +312,23 @@ public class ExportMojoTest extends AbstractDbUnitMojoTest
             .isInstanceOf(MojoFailureException.class)
             .hasMessageContaining("the schema NO_SUCH_SCHEMA has no table");
     }
+
+    /**
+     * Tests that the format yml needs no other dependency.
+     */
+    @Test
+    public void testExecute_ymlFormat_fileCreated() throws Exception
+    {
+        insertPersonData();
+
+        final File exportFile = new File(getBasedir(), "target/test-export.yml");
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.dest = exportFile;
+        mojo.format = "yml";
+        mojo.execute();
+
+        final String content = new String(Files.readAllBytes(exportFile.toPath()), StandardCharsets.UTF_8);
+        assertThat(content).as("Export in the format yml should contain the person table.").contains("PERSON:");
+    }
 }

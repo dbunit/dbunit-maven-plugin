@@ -47,6 +47,7 @@
     <mavenPluginApiVersion>3.10.3</mavenPluginApiVersion>
     <mavenSettingsVersion>3.10.3</mavenSettingsVersion>
     <slf4jVersion>2.0.19</slf4jVersion>
+    <snakeyamlVersion>2.7</snakeyamlVersion>
 
     <!-- Database driver versions -->
     <hsqldbDriverVersion>1.8.0.7</hsqldbDriverVersion>
@@ -163,6 +164,11 @@
         <version>${dbunitVersion}</version>
       </dependency>
       <dependency>
+        <groupId>org.yaml</groupId>
+        <artifactId>snakeyaml</artifactId>
+        <version>${snakeyamlVersion}</version>
+      </dependency>
+      <dependency>
         <groupId>org.slf4j</groupId>
         <artifactId>slf4j-api</artifactId>
         <version>${slf4jVersion}</version>
@@ -236,6 +242,12 @@
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-simple</artifactId>
       <scope>test</scope>
+    </dependency>
+    <!-- dbUnit needs it for the format yml, but declares it as optional -->
+    <dependency>
+      <groupId>org.yaml</groupId>
+      <artifactId>snakeyaml</artifactId>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>ant</groupId>
