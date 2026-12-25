@@ -1,7 +1,7 @@
 = Export Full Database Example
 
 The following example exports all tables to a dataset file after test phase.
-See also <<_excluding_tables>> below for filtering options.
+See also <<excluding_tables>> below for filtering options.
 
 [source,xml]
 ----
@@ -59,6 +59,7 @@ See also <<_excluding_tables>> below for filtering options.
 </project>
 ----
 
+[#excluding_tables]
 == Excluding Tables
 
 When no explicit `<tables>` or `<queries>` are configured, use `<excludes>` to
