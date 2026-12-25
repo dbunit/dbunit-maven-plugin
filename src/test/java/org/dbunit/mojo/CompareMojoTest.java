@@ -26,6 +26,7 @@ import java.io.File;
 import java.util.Properties;
 
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
 import org.junit.jupiter.api.Test;
@@ -75,6 +76,31 @@ public class CompareMojoTest extends AbstractDbUnitMojoTest
         assertThatThrownBy(mojo::execute)
             .as("Comparison against empty DB should throw MojoExecutionException.")
             .isInstanceOf(MojoExecutionException.class);
+    }
+
+    /**
+     * Tests that a value that differs fails the goal, and does not escape as
+     * the AssertionError of dbUnit, which ends Maven itself.
+     */
+    @Test
+    public void testExecute_valueDiffers_throwsMojoFailureException()
+            throws Exception
+    {
+        insertPersonData();
+        c.createStatement().executeUpdate(
+                "update person set first_name = 'Other' where id = 2");
+
+        final CompareMojo mojo = new CompareMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.src = new File(p.getProperty("xmlDataSource"));
+        mojo.format = "xml";
+
+        assertThatThrownBy(mojo::execute)
+            .as("The goal should report a value that differs as a goal failure.")
+            .isInstanceOf(MojoFailureException.class)
+            .hasMessageContaining("sample-data.xml")
+            .hasMessageContaining("table=person, row=1, col=first_name")
+            .hasCauseInstanceOf(AssertionError.class);
     }
 
     /**
