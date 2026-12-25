@@ -42,6 +42,8 @@
       <action dev="jeffjensen" type="update" due-to="jeffjensen">Update dbUnit version to 3.5.0.</action>
       <action dev="jeffjensen" type="update" due-to="jeffjensen">Update dbUnit version to 3.5.1.</action>
       <action dev="jeffjensen" type="update" due-to="jeffjensen">Update dbUnit version to 3.5.2.</action>
+      <!-- dependabot:dep=org.dbunit:dbunit:new=3.5.4:pr=93 -->
+      <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.dbunit:dbunit from 3.5.2 to 3.5.4 (#93).</action>
     </release>
     <release version="1.3.0" date="May 23, 2026" description="Change to Central Portal publishing, reproducible builds, dbUnit 3.0.0, GitHub config, convert docs to Asciidoc, version bumps, auto-publish SNAPSHOTS, fix CLI properties not working, fix mvn -X, support replacement tokens, excludes parameter, excludeEmptyTables parameter, export-dtd goal">
       <action dev="jeffjensen" type="update" issue="26" system="github" due-to="jeffjensen">Setup reproducible builds.</action>
