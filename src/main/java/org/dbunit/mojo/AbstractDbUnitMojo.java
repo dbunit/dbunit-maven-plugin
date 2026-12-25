@@ -96,7 +96,9 @@ public abstract class AbstractDbUnitMojo extends AbstractMojo
      * DB configuration child element to configure {@link DatabaseConfig}
      * properties in a generic way. This makes the many attributes/properties in
      * this class obsolete and sets the value directly where it should go into
-     * which is the {@link DatabaseConfig}.
+     * which is the {@link DatabaseConfig}. Set it in the POM: the property
+     * {@code dbunit.dbconfig} does not work, as Maven cannot convert its text
+     * to {@link Properties}.
      *
      * @since 1.0
      */

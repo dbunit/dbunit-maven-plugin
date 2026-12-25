@@ -58,7 +58,7 @@ The preferred way to configure `DatabaseConfig` properties is via the `<dbconfig
 
 ### CLI Property Prefix
 
-All Mojo parameters are bound to CLI properties with the `dbunit.` prefix to avoid conflicts with Maven built-in properties:
+The Mojo parameters, except `tables` and `queries`, are bound to CLI properties with the `dbunit.` prefix to avoid conflicts with Maven built-in properties:
 
 ```
 -Ddbunit.driver=org.hsqldb.jdbcDriver
@@ -68,7 +68,7 @@ All Mojo parameters are bound to CLI properties with the `dbunit.` prefix to avo
 -Ddbunit.type=CLEAN_INSERT
 ```
 
-POM-based `<configuration>` still uses the bare field names unchanged.
+POM-based `<configuration>` still uses the bare field names unchanged. The command line cannot set `dbconfig` either, as Maven cannot convert text to `Properties`.
 
 ## Local Setup
 
