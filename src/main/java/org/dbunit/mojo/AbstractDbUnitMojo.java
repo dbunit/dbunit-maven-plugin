@@ -206,7 +206,7 @@ public abstract class AbstractDbUnitMojo extends AbstractMojo
     /**
      * Be case sensitive when handling tables.
      *
-     * @see http://dbunit.sourceforge.net/properties.html#casesensitivetablenames
+     * @see <a href="https://dbunit.github.io/dbunit-extension/properties.html#casesensitivetablenames">Case sensitive table names</a>
      *
      * @deprecated since 1.0 - use the {@link #dbconfig} attribute and the
      *             nested elements for this
