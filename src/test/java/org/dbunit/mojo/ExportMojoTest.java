@@ -26,11 +26,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Properties;
 
 import org.apache.maven.plugin.MojoFailureException;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
+import org.dbunit.database.DefaultMetadataHandler;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -330,5 +335,101 @@ public class ExportMojoTest extends AbstractDbUnitMojoTest
 
         final String content = new String(Files.readAllBytes(exportFile.toPath()), StandardCharsets.UTF_8);
         assertThat(content).as("Export in the format yml should contain the person table.").contains("PERSON:");
+    }
+
+    /**
+     * Tests that excludeEmptyTables counts the rows in the schema of the
+     * export, and not in the default schema of the connection.
+     */
+    @Test
+    public void testExecute_excludeEmptyTablesWithAnotherSchema_tableWithRowsExported() throws Exception
+    {
+        final Statement st = c.createStatement();
+        st.executeUpdate("create schema other authorization dba");
+        try
+        {
+            st.executeUpdate("create table other.person (id integer)");
+            st.executeUpdate("create table other.orders (id integer)");
+            st.executeUpdate("insert into other.person values (7)");
+            st.executeUpdate("insert into other.orders values (8)");
+
+            final ExportMojo mojo = new ExportMojo();
+            populateMojoCommonConfiguration(mojo);
+            mojo.schema = "OTHER";
+            mojo.excludeEmptyTables = true;
+
+            assertThat(exportFlat(mojo, "target/test-export-other-schema.xml"))
+                .as("Export should contain the tables with rows in the other schema.")
+                .contains("<PERSON ID=\"7\"/>", "<ORDERS ID=\"8\"/>");
+        } finally
+        {
+            st.executeUpdate("drop schema other cascade");
+        }
+    }
+
+    /**
+     * Tests that a filter keeps the schema in the table names, and that ordered
+     * then finds the tables.
+     */
+    @Test
+    public void testExecute_excludesWithQualifiedTableNamesAndOrdered_tableExportedWithSchema() throws Exception
+    {
+        insertPersonData();
+        c.createStatement().executeUpdate("insert into address values (1, 'Main Street')");
+
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.schema = "PUBLIC";
+        mojo.useQualifiedTableNames = true;
+        mojo.ordered = true;
+        mojo.excludes = new String[]{"ADDRESS"};
+
+        assertThat(exportFlat(mojo, "target/test-export-excludes-qualified.xml"))
+            .as("Export with excludes should contain the table with its schema, and not the excluded table.")
+            .contains("<PUBLIC.PERSON ")
+            .doesNotContain("ADDRESS");
+    }
+
+    /**
+     * Tests that a filter keeps the tables of the metadata handler, as the
+     * handler of MySQL takes the schema as the catalog.
+     */
+    @Test
+    public void testExecute_excludesWithMetadataHandler_exportsTablesOfHandler() throws Exception
+    {
+        insertPersonData();
+        c.createStatement().executeUpdate("insert into address values (1, 'Main Street')");
+
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.metadataHandlerName = PersonMetadataHandler.class.getName();
+        mojo.excludes = new String[]{"NO_SUCH_TABLE"};
+
+        assertThat(exportFlat(mojo, "target/test-export-excludes-handler.xml"))
+            .as("Export with excludes should contain only the table that the metadata handler lists.")
+            .contains("<PERSON ")
+            .doesNotContain("ADDRESS");
+    }
+
+    private String exportFlat(final ExportMojo mojo, final String dest) throws Exception
+    {
+        final File exportFile = new File(getBasedir(), dest);
+        mojo.dest = exportFile;
+        mojo.format = "flat";
+        mojo.execute();
+        return new String(Files.readAllBytes(exportFile.toPath()), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Lists only the table PERSON.
+     */
+    public static class PersonMetadataHandler extends DefaultMetadataHandler
+    {
+        @Override
+        public ResultSet getTables(final DatabaseMetaData metaData, final String schemaName,
+                final String[] tableType) throws SQLException
+        {
+            return metaData.getTables(null, schemaName, "PERSON", tableType);
+        }
     }
 }

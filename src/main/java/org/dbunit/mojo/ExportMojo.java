@@ -21,9 +21,6 @@
 package org.dbunit.mojo;
 
 import java.io.File;
-import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.apache.maven.plugin.MojoExecutionException;
@@ -35,7 +32,11 @@ import org.dbunit.ant.Export;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
 import org.dbunit.database.DatabaseConfig;
+import org.dbunit.database.DatabaseDataSet;
 import org.dbunit.database.IDatabaseConnection;
+import org.dbunit.dataset.DataSetException;
+import org.dbunit.dataset.IDataSet;
+import org.dbunit.dataset.filter.ITableFilterSimple;
 
 /**
  * Execute DbUnit Export operation.
@@ -193,33 +194,24 @@ public class ExportMojo extends AbstractDbUnitMojo
     }
 
     private void addFilteredTables(final Export export, final IDatabaseConnection connection)
-            throws SQLException, MojoFailureException
+            throws SQLException, DataSetException, MojoFailureException
     {
+        final boolean caseSensitive = connection.getConfig()
+                .getFeature(DatabaseConfig.FEATURE_CASE_SENSITIVE_TABLE_NAMES);
+        final ITableFilterSimple filter = tableName -> !isExcluded(tableName);
+        // The same dataset lists the tables of an export without filters
+        final IDataSet dataSet = new DatabaseDataSet(connection, caseSensitive, filter);
         boolean hasTable = false;
-        final Connection con = connection.getConnection();
-        final String[] tableTypes = (String[]) connection.getConfig()
-                .getProperty(DatabaseConfig.PROPERTY_TABLE_TYPE);
-        final DatabaseMetaData meta = con.getMetaData();
-        // The connection has the schema in the case that the database uses
-        final String databaseSchema = connection.getSchema();
-        try (final ResultSet rs = meta.getTables(null, databaseSchema, "%", tableTypes))
+        for (final String tableName : dataSet.getTableNames())
         {
-            while (rs.next())
+            if (excludeEmptyTables && connection.getRowCount(tableName) == 0)
             {
-                final String tableName = rs.getString("TABLE_NAME");
-                if (isExcluded(tableName))
-                {
-                    continue;
-                }
-                if (excludeEmptyTables && isTableEmpty(con, tableName))
-                {
-                    continue;
-                }
-                final Table table = new Table();
-                table.setName(tableName);
-                export.addTable(table);
-                hasTable = true;
+                continue;
             }
+            final Table table = new Table();
+            table.setName(tableName);
+            export.addTable(table);
+            hasTable = true;
         }
         // Without a table, the Export task exports the whole database
         if (!hasTable)
@@ -247,15 +239,5 @@ public class ExportMojo extends AbstractDbUnitMojo
             }
         }
         return false;
-    }
-
-    private boolean isTableEmpty(final Connection con, final String tableName) throws SQLException
-    {
-        try (final ResultSet rs = con.createStatement().executeQuery(
-                "SELECT COUNT(*) FROM " + tableName))
-        {
-            rs.next();
-            return rs.getInt(1) == 0;
-        }
     }
 }

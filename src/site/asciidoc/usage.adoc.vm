@@ -148,6 +148,7 @@ The goal fails when the two parameters leave no table to export.
 The `<excludes>` parameter accepts a list of Java regular expression patterns matched
 against the table name as returned by JDBC metadata.
 Table name case is database-specific (e.g. HSQLDB and many others return uppercase names).
+The name never has the schema, even when `qualifiedTableNames` in `<dbconfig>` adds it to the export.
 Use the `(?i)` prefix for case-insensitive matching.
 
 [source,xml]
