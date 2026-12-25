@@ -141,6 +141,7 @@ When no explicit `<tables>` or `<queries>` are configured, the export goal
 auto-discovers all tables via JDBC metadata. Use `<excludes>` and/or
 `<excludeEmptyTables>` to filter which tables are included.
 Both parameters are ignored when `<tables>` or `<queries>` are set.
+The goal fails when the two parameters leave no table to export.
 
 === Excluding tables by name pattern (`excludes`)
 

@@ -12,7 +12,7 @@
   </properties>
 
   <body>
-    <release version="1.3.1-SNAPSHOT" date="TBD" description="dbUnit 3.5, running on Java 8 again, fixes of the compare goal, and updated build dependencies">
+    <release version="1.3.1-SNAPSHOT" date="TBD" description="dbUnit 3.5, running on Java 8 again, fixes of the compare and export goals, and updated build dependencies">
       <!-- dependabot:dep=org.dbunit:dbunit:new=3.2.0:pr=41 -->
       <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.dbunit:dbunit from 3.1.0 to 3.2.0 (#41).</action>
       <!-- dependabot:dep=actions/checkout:new=7:pr=42 -->
@@ -64,6 +64,7 @@
       <action dev="jeffjensen" type="fix" issue="95" system="github" due-to="jeffjensen">Report a value that differs as a failure of the compare goal, with the name of the dataset file. Before, it ended Maven itself, and --fail-at-end skipped the other modules.</action>
       <action dev="jeffjensen" type="fix" issue="96" system="github" due-to="jeffjensen">Count and sort the rows in the compare goal when replacementDataSetClass is set together with tables or queries.</action>
       <action dev="jeffjensen" type="fix" issue="97" system="github" due-to="jeffjensen">Find rows that only the database has in the compare goal. Before, the goal compared only the rows of the dataset, unless dbconfig set the resultSetTableFactory CachedResultSetTableFactory. The goal now uses that factory by default, so the sort parameter needs no setting either. A build that passed in spite of extra rows now fails: correct its dataset, or select the rows with queries.</action>
+      <action dev="jeffjensen" type="fix" issue="98" system="github" due-to="jeffjensen">Refuse to export when excludes and excludeEmptyTables leave no table. Before, the export goal then exported the whole database. A build that exports from an empty database with excludeEmptyTables now fails: skip the goal there with dbunit.skip.</action>
     </release>
     <release version="1.3.0" date="May 23, 2026" description="Change to Central Portal publishing, reproducible builds, dbUnit 3.0.0, GitHub config, convert docs to Asciidoc, version bumps, auto-publish SNAPSHOTS, fix CLI properties not working, fix mvn -X, support replacement tokens, excludes parameter, excludeEmptyTables parameter, export-dtd goal">
       <action dev="jeffjensen" type="update" issue="26" system="github" due-to="jeffjensen">Setup reproducible builds.</action>

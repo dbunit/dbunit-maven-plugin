@@ -110,7 +110,8 @@ public class ExportMojo extends AbstractDbUnitMojo
      * are matched against the table name as returned by JDBC metadata (case
      * depends on the database, e.g. uppercase on HSQLDB). Use {@code (?i)}
      * prefix for case-insensitive matching. Only applied when no explicit
-     * {@code tables} or {@code queries} are configured.
+     * {@code tables} or {@code queries} are configured. The goal fails when no
+     * table is left to export.
      *
      * @since 1.2.2
      */
@@ -120,7 +121,7 @@ public class ExportMojo extends AbstractDbUnitMojo
     /**
      * When {@code true}, tables with no rows are excluded from the export.
      * Only applied when no explicit {@code tables} or {@code queries} are
-     * configured.
+     * configured. The goal fails when no table is left to export.
      *
      * @since 1.2.2
      */
@@ -181,14 +182,19 @@ public class ExportMojo extends AbstractDbUnitMojo
             {
                 connection.close();
             }
+        } catch (final MojoFailureException e)
+        {
+            throw e;
         } catch (final Exception e)
         {
             throw new MojoExecutionException("Error executing export", e);
         }
     }
 
-    private void addFilteredTables(final Export export, final Connection con) throws SQLException
+    private void addFilteredTables(final Export export, final Connection con)
+            throws SQLException, MojoFailureException
     {
+        boolean hasTable = false;
         final DatabaseMetaData meta = con.getMetaData();
         try (final ResultSet rs = meta.getTables(null, schema, "%", new String[]{"TABLE"}))
         {
@@ -206,7 +212,18 @@ public class ExportMojo extends AbstractDbUnitMojo
                 final Table table = new Table();
                 table.setName(tableName);
                 export.addTable(table);
+                hasTable = true;
             }
+        }
+        // Without a table, the Export task exports the whole database
+        if (!hasTable)
+        {
+            final String place = schema == null
+                    ? "the database"
+                    : "the schema " + schema;
+            throw new MojoFailureException("The plugin will not export: "
+                    + place + " has no table, or the parameters excludes and"
+                    + " excludeEmptyTables leave none.");
         }
     }
 

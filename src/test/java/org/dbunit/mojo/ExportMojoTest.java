@@ -21,11 +21,13 @@
 package org.dbunit.mojo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
+import org.apache.maven.plugin.MojoFailureException;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
 import org.junit.jupiter.api.Test;
@@ -198,5 +200,63 @@ public class ExportMojoTest extends AbstractDbUnitMojoTest
         mojo.execute();
 
         assertThat(exportFile).as("Export file should be created even when parent directory is missing.").exists();
+    }
+
+    /**
+     * Tests that excludes patterns that match every table fail the goal, and
+     * do not export the whole database.
+     */
+    @Test
+    public void testExecute_excludesMatchEveryTable_throwsMojoFailureException()
+    {
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.dest = new File(getBasedir(), "target/test-export-excludes-all.xml");
+        mojo.format = "xml";
+        mojo.excludes = new String[]{".*"};
+
+        assertThatThrownBy(mojo::execute)
+            .as("The goal should refuse to export when the filters leave no table.")
+            .isInstanceOf(MojoFailureException.class)
+            .hasMessageContaining("excludeEmptyTables leave none");
+    }
+
+    /**
+     * Tests that excludeEmptyTables fails the goal when every table is empty,
+     * and does not export the empty tables.
+     */
+    @Test
+    public void testExecute_excludeEmptyTablesAndEveryTableEmpty_throwsMojoFailureException()
+    {
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.dest = new File(getBasedir(), "target/test-export-all-empty.xml");
+        mojo.format = "xml";
+        mojo.excludeEmptyTables = true;
+
+        assertThatThrownBy(mojo::execute)
+            .as("The goal should refuse to export when every table is empty.")
+            .isInstanceOf(MojoFailureException.class)
+            .hasMessageContaining("excludeEmptyTables leave none");
+    }
+
+    /**
+     * Tests that the failure names the schema when the database does not have
+     * it, as the filters are then not the cause.
+     */
+    @Test
+    public void testExecute_excludesWithUnknownSchema_messageNamesSchema()
+    {
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.schema = "NO_SUCH_SCHEMA";
+        mojo.dest = new File(getBasedir(), "target/test-export-unknown-schema.xml");
+        mojo.format = "xml";
+        mojo.excludes = new String[]{"(?i)address"};
+
+        assertThatThrownBy(mojo::execute)
+            .as("The failure should name the schema without tables.")
+            .isInstanceOf(MojoFailureException.class)
+            .hasMessageContaining("the schema NO_SUCH_SCHEMA has no table");
     }
 }
