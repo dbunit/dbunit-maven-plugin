@@ -135,6 +135,26 @@ Or from the command line:
 mvn dbunit:operation -Ddbunit.replacementDataSetClass=com.example.NullReplacementDataSet ...
 ----
 
+== Excel Datasets
+
+The format `xls` needs Apache POI, which the plugin does not bring. Add it to the `<dependencies>`
+of the `<plugin>`:
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.apache.poi</groupId>
+  <artifactId>poi</artifactId>
+  <version>5.5.1</version>
+</dependency>
+----
+
+The `export` goal reads each table of this format into memory, with the
+`CachedResultSetTableFactory`, unless `<dbconfig>` sets another `resultSetTableFactory`.
+
+Apache POI makes the build print the line "ERROR Log4j API could not find a logging provider" once.
+It does not affect the goals.
+
 == Filtering Tables in the Export Goal
 
 When no explicit `<tables>` or `<queries>` are configured, the export goal
