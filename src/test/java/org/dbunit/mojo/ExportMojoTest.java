@@ -35,6 +35,7 @@ import java.util.Properties;
 import org.apache.maven.plugin.MojoFailureException;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
+import org.dbunit.database.CachedResultSetTableFactory;
 import org.dbunit.database.DefaultMetadataHandler;
 import org.junit.jupiter.api.Test;
 
@@ -431,5 +432,19 @@ public class ExportMojoTest extends AbstractDbUnitMojoTest
         {
             return metaData.getTables(null, schemaName, "PERSON", tableType);
         }
+    }
+
+    /**
+     * Tests that the export in the format xls can count the rows of a table.
+     */
+    @Test
+    public void testCreateDefaultTableFactory_xlsFormat_returnsCachedFactory()
+    {
+        final ExportMojo mojo = new ExportMojo();
+        mojo.format = "xls";
+
+        assertThat(mojo.createDefaultTableFactory())
+            .as("The export goal should read with cached tables for the format xls.")
+            .isInstanceOf(CachedResultSetTableFactory.class);
     }
 }

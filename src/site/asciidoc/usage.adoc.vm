@@ -94,7 +94,8 @@ accepted for backwards compatibility, but `<dbconfig>` values always take preced
 ----
 
 *Note:* The `compare` goal reads each table that it compares into memory, with the
-`CachedResultSetTableFactory`. The other goals use the `ForwardOnlyResultSetTableFactory`.
+`CachedResultSetTableFactory`. So does the `export` goal for the format `xls`. In all other cases,
+the goals use the `ForwardOnlyResultSetTableFactory`.
 The `compare` goal refuses that one as the `resultSetTableFactory` in `<dbconfig>`: it cannot
 count rows, so the goal would not notice rows that only the database has, and could not sort.
 
@@ -133,6 +134,20 @@ Or from the command line:
 [source,shell]
 ----
 mvn dbunit:operation -Ddbunit.replacementDataSetClass=com.example.NullReplacementDataSet ...
+----
+
+== Excel Datasets
+
+The format `xls` needs Apache POI, which the plugin does not bring. Add it to the `<dependencies>`
+of the `<plugin>`:
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.apache.poi</groupId>
+  <artifactId>poi</artifactId>
+  <version>5.5.1</version>
+</dependency>
 ----
 
 == Filtering Tables in the Export Goal

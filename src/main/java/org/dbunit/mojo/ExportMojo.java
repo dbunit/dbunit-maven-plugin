@@ -31,9 +31,11 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.dbunit.ant.Export;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
+import org.dbunit.database.CachedResultSetTableFactory;
 import org.dbunit.database.DatabaseConfig;
 import org.dbunit.database.DatabaseDataSet;
 import org.dbunit.database.IDatabaseConnection;
+import org.dbunit.database.IResultSetTableFactory;
 import org.dbunit.dataset.DataSetException;
 import org.dbunit.dataset.IDataSet;
 import org.dbunit.dataset.filter.ITableFilterSimple;
@@ -191,6 +193,21 @@ public class ExportMojo extends AbstractDbUnitMojo
         {
             throw new MojoExecutionException("Error executing export", e);
         }
+    }
+
+    /**
+     * Creates the factory of cached tables for the format xls, as its writer
+     * counts the rows of each table, which a forward-only table cannot do.
+     *
+     * @return The factory of cached tables for the format xls, and else that
+     *         of the other goals.
+     */
+    @Override
+    IResultSetTableFactory createDefaultTableFactory()
+    {
+        return "xls".equalsIgnoreCase(format)
+                ? new CachedResultSetTableFactory()
+                : super.createDefaultTableFactory();
     }
 
     private void addFilteredTables(final Export export, final IDatabaseConnection connection)
