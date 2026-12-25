@@ -34,6 +34,7 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.dbunit.ant.Export;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
+import org.dbunit.database.DatabaseConfig;
 import org.dbunit.database.IDatabaseConnection;
 
 /**
@@ -156,7 +157,7 @@ public class ExportMojo extends AbstractDbUnitMojo
 
                 if (!hasExplicitFilter && (hasExcludes || excludeEmptyTables))
                 {
-                    addFilteredTables(export, connection.getConnection());
+                    addFilteredTables(export, connection);
                 }
                 else
                 {
@@ -191,12 +192,15 @@ public class ExportMojo extends AbstractDbUnitMojo
         }
     }
 
-    private void addFilteredTables(final Export export, final Connection con)
+    private void addFilteredTables(final Export export, final IDatabaseConnection connection)
             throws SQLException, MojoFailureException
     {
         boolean hasTable = false;
+        final Connection con = connection.getConnection();
+        final String[] tableTypes = (String[]) connection.getConfig()
+                .getProperty(DatabaseConfig.PROPERTY_TABLE_TYPE);
         final DatabaseMetaData meta = con.getMetaData();
-        try (final ResultSet rs = meta.getTables(null, schema, "%", new String[]{"TABLE"}))
+        try (final ResultSet rs = meta.getTables(null, schema, "%", tableTypes))
         {
             while (rs.next())
             {

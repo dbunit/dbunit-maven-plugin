@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Properties;
 
 import org.apache.maven.plugin.MojoFailureException;
 import org.dbunit.ant.Query;
@@ -154,6 +155,37 @@ public class ExportMojoTest extends AbstractDbUnitMojoTest
         final String content = new String(Files.readAllBytes(exportFile.toPath()), StandardCharsets.UTF_8);
         assertThat(content).as("Export with excludes should contain person table.").containsIgnoringCase("person");
         assertThat(content).as("Export with excludes should not contain excluded address table.").doesNotContainIgnoringCase("address");
+    }
+
+    /**
+     * Tests that excludes keeps the views that the tableType of dbconfig adds.
+     */
+    @Test
+    public void testExecute_excludesWithTableTypeView_exportsView() throws Exception
+    {
+        c.createStatement().executeUpdate(
+                "create view names as select first_name from person");
+        try
+        {
+            final Properties dbconfig = new Properties();
+            dbconfig.setProperty("tableType", "TABLE,VIEW");
+
+            final File exportFile = new File(getBasedir(), "target/test-export-excludes-view.xml");
+            final ExportMojo mojo = new ExportMojo();
+            populateMojoCommonConfiguration(mojo);
+            mojo.dbconfig = dbconfig;
+            mojo.dest = exportFile;
+            mojo.format = "xml";
+            mojo.excludes = new String[]{"(?i)address"};
+            mojo.execute();
+
+            final String content = new String(Files.readAllBytes(exportFile.toPath()), StandardCharsets.UTF_8);
+            assertThat(content).as("Export with excludes should contain the view.").containsIgnoringCase("names");
+            assertThat(content).as("Export with excludes should not contain the excluded table.").doesNotContainIgnoringCase("address");
+        } finally
+        {
+            c.createStatement().executeUpdate("drop view names");
+        }
     }
 
     /**
