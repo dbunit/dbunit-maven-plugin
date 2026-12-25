@@ -35,7 +35,11 @@ import java.util.Properties;
 import org.apache.maven.plugin.MojoFailureException;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
+import org.dbunit.database.CachedResultSetTableFactory;
+import org.dbunit.database.DatabaseConfig;
 import org.dbunit.database.DefaultMetadataHandler;
+import org.dbunit.database.ForwardOnlyResultSetTableFactory;
+import org.dbunit.database.IDatabaseConnection;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -672,5 +676,56 @@ public class ExportMojoTest extends AbstractDbUnitMojoTest
         {
             return metaData.getTables(null, schemaName, "PERSON", tableType);
         }
+    }
+
+    /**
+     * Tests that the export in the format xls can count the rows of a table.
+     */
+    @Test
+    public void testCreateDefaultTableFactory_xlsFormat_returnsCachedFactory()
+    {
+        final ExportMojo mojo = new ExportMojo();
+        mojo.format = "xls";
+
+        assertThat(mojo.createDefaultTableFactory())
+            .as("The export goal should read with cached tables for the format xls.")
+            .isInstanceOf(CachedResultSetTableFactory.class);
+    }
+
+    /**
+     * Tests that the connection of an export in the format xls, in any case,
+     * reads with cached tables.
+     */
+    @Test
+    public void testCreateConnection_xlsFormat_usesCachedFactory() throws Exception
+    {
+        final ExportMojo mojo = new ExportMojo();
+        populateMojoCommonConfiguration(mojo);
+        mojo.format = "XLS";
+
+        final IDatabaseConnection connection = mojo.createConnection();
+        try
+        {
+            assertThat(connection.getConfig().getProperty(DatabaseConfig.PROPERTY_RESULTSET_TABLE_FACTORY))
+                .as("The connection of an export in the format xls should use the default of the goal.")
+                .isInstanceOf(CachedResultSetTableFactory.class);
+        } finally
+        {
+            connection.close();
+        }
+    }
+
+    /**
+     * Tests that the export in another format does not keep the rows in memory.
+     */
+    @Test
+    public void testCreateDefaultTableFactory_xmlFormat_returnsForwardOnlyFactory()
+    {
+        final ExportMojo mojo = new ExportMojo();
+        mojo.format = "xml";
+
+        assertThat(mojo.createDefaultTableFactory())
+            .as("The export goal should read with forward-only tables for the format xml.")
+            .isInstanceOf(ForwardOnlyResultSetTableFactory.class);
     }
 }
