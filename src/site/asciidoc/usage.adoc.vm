@@ -93,7 +93,7 @@ accepted for backwards compatibility, but `<dbconfig>` values always take preced
 [...]
 ----
 
-NOTE: The `sort` option of the `compare` goal requires a result-set table factory that supports
+*Note:* The `sort` option of the `compare` goal requires a result-set table factory that supports
 random access. Set `resultSetTableFactory` to `org.dbunit.database.CachedResultSetTableFactory`
 in `<dbconfig>` when using `<sort>true</sort>`; the default `ForwardOnlyResultSetTableFactory`
 does not support the `getRowCount()` call that sorting requires.
