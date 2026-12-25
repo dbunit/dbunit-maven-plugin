@@ -44,6 +44,16 @@
       <action dev="jeffjensen" type="update" due-to="jeffjensen">Update dbUnit version to 3.5.2.</action>
       <!-- dependabot:dep=org.dbunit:dbunit:new=3.5.4:pr=93 -->
       <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.dbunit:dbunit from 3.5.2 to 3.5.4 (#93).</action>
+      <!-- dependabot:dep=org.apache.maven:maven-artifact:new=3.10.3:pr=92 -->
+      <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.apache.maven:maven-artifact from 3.9.16 to 3.10.3 (#92).</action>
+      <!-- dependabot:dep=org.apache.maven:maven-model:new=3.10.3:pr=92 -->
+      <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.apache.maven:maven-model from 3.9.16 to 3.10.3 (#92).</action>
+      <!-- dependabot:dep=org.apache.maven:maven-plugin-api:new=3.10.3:pr=92 -->
+      <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.apache.maven:maven-plugin-api from 3.9.16 to 3.10.3 (#92).</action>
+      <!-- dependabot:dep=org.apache.maven:maven-settings:new=3.10.3:pr=92 -->
+      <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.apache.maven:maven-settings from 3.9.16 to 3.10.3 (#92).</action>
+      <!-- dependabot:dep=org.apache.maven:apache-maven:new=3.10.3:pr=92 -->
+      <action dev="dependabot" type="update" due-to="Dependabot">Update maven dependency org.apache.maven:apache-maven from 3.9.16 to 3.10.3 (#92).</action>
     </release>
     <release version="1.3.0" date="May 23, 2026" description="Change to Central Portal publishing, reproducible builds, dbUnit 3.0.0, GitHub config, convert docs to Asciidoc, version bumps, auto-publish SNAPSHOTS, fix CLI properties not working, fix mvn -X, support replacement tokens, excludes parameter, excludeEmptyTables parameter, export-dtd goal">
       <action dev="jeffjensen" type="update" issue="26" system="github" due-to="jeffjensen">Setup reproducible builds.</action>
