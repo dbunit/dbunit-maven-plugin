@@ -212,8 +212,12 @@ mvn dbunit:export-dtd \
 
 == Command-Line Usage
 
-All plugin parameters can be set from the command line using the `dbunit.` property prefix,
+The command line can set most plugin parameters, with the `dbunit.` property prefix,
 which avoids conflicts with Maven's own built-in properties (`url`, `username`, `password`, etc.).
+Set `<dbconfig>`, `<tables>`, and `<queries>` in the POM, as the command line cannot set them.
+A goal on the command line reads the `<configuration>` of the `<plugin>`. It reads the
+`<configuration>` of an `<execution>` only when the command line names the `<id>` of the execution,
+as in `mvn dbunit:export@my-export`, or when that `<id>` is `default-cli`.
 
 [source,shell]
 ----
