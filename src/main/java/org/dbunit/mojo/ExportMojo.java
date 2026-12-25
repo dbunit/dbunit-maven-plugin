@@ -21,10 +21,13 @@
 package org.dbunit.mojo;
 
 import java.io.File;
-import java.sql.Connection;
-import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -34,7 +37,18 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.dbunit.ant.Export;
 import org.dbunit.ant.Query;
 import org.dbunit.ant.Table;
+import org.dbunit.database.DatabaseConfig;
+import org.dbunit.database.DatabaseDataSet;
+import org.dbunit.database.DatabaseSequenceFilter;
 import org.dbunit.database.IDatabaseConnection;
+import org.dbunit.database.IMetadataHandler;
+import org.dbunit.database.QueryDataSet;
+import org.dbunit.dataset.DataSetException;
+import org.dbunit.dataset.DefaultDataSet;
+import org.dbunit.dataset.DefaultTable;
+import org.dbunit.dataset.IDataSet;
+import org.dbunit.dataset.filter.ITableFilterSimple;
+import org.dbunit.util.QualifiedTableName;
 
 /**
  * Execute DbUnit Export operation.
@@ -147,19 +161,19 @@ public class ExportMojo extends AbstractDbUnitMojo
             final IDatabaseConnection connection = createConnection();
             try
             {
-                final Export export = new Export();
-                export.setOrdered(ordered);
-
                 final boolean hasExplicitFilter =
                         (tables != null && tables.length > 0) || (queries != null && queries.length > 0);
                 final boolean hasExcludes = excludes != null && excludes.length > 0;
 
+                final Export export;
                 if (!hasExplicitFilter && (hasExcludes || excludeEmptyTables))
                 {
-                    addFilteredTables(export, connection.getConnection());
+                    export = new DataSetExport(createFilteredDataSet(connection));
                 }
                 else
                 {
+                    export = new Export();
+                    export.setOrdered(ordered);
                     for (int i = 0; queries != null && i < queries.length; ++i)
                     {
                         export.addQuery((Query) queries[i]);
@@ -191,32 +205,32 @@ public class ExportMojo extends AbstractDbUnitMojo
         }
     }
 
-    private void addFilteredTables(final Export export, final Connection con)
-            throws SQLException, MojoFailureException
+    /**
+     * Creates a dataset of the tables that {@link #excludes} and
+     * {@link #excludeEmptyTables} leave, which reads one table at a time.
+     *
+     * @param connection The connection to read from.
+     * @return The dataset, in the order of the foreign keys with
+     *         {@link #ordered}.
+     */
+    private IDataSet createFilteredDataSet(final IDatabaseConnection connection)
+            throws SQLException, DataSetException, MojoFailureException
     {
-        boolean hasTable = false;
-        final DatabaseMetaData meta = con.getMetaData();
-        try (final ResultSet rs = meta.getTables(null, schema, "%", new String[]{"TABLE"}))
+        final boolean caseSensitive = connection.getConfig()
+                .getFeature(DatabaseConfig.FEATURE_CASE_SENSITIVE_TABLE_NAMES);
+        final ITableFilterSimple filter = tableName -> !isExcluded(tableName);
+        // The same dataset lists the tables of an export without filters
+        final IDataSet databaseDataSet = new DatabaseDataSet(connection, caseSensitive, filter);
+        final List<String> filteredNames = new ArrayList<>();
+        for (final String tableName : databaseDataSet.getTableNames())
         {
-            while (rs.next())
+            if (excludeEmptyTables && connection.getRowCount(tableName) == 0)
             {
-                final String tableName = rs.getString("TABLE_NAME");
-                if (isExcluded(tableName))
-                {
-                    continue;
-                }
-                if (excludeEmptyTables && isTableEmpty(con, tableName))
-                {
-                    continue;
-                }
-                final Table table = new Table();
-                table.setName(tableName);
-                export.addTable(table);
-                hasTable = true;
+                continue;
             }
+            filteredNames.add(tableName);
         }
-        // Without a table, the Export task exports the whole database
-        if (!hasTable)
+        if (filteredNames.isEmpty())
         {
             final String place = schema == null
                     ? "the database"
@@ -225,6 +239,66 @@ public class ExportMojo extends AbstractDbUnitMojo
                     + place + " has no table, or the parameters excludes and"
                     + " excludeEmptyTables leave none.");
         }
+
+        String[] tableNames = filteredNames.toArray(new String[0]);
+        if (ordered)
+        {
+            // Sorts only these tables, as a cycle among the others does not matter
+            // The database dataset would change the case of a quoted name
+            final DefaultDataSet namedTables = new DefaultDataSet(caseSensitive);
+            for (final String tableName : tableNames)
+            {
+                namedTables.addTable(new DefaultTable(tableName));
+            }
+            tableNames = new DatabaseSequenceFilter(connection, tableNames)
+                    .getTableNames(namedTables);
+        }
+        final QueryDataSet dataSet = new QueryDataSet(connection);
+        for (final String tableName : tableNames)
+        {
+            dataSet.addTable(tableName, createQuery(connection, tableName));
+        }
+        return dataSet;
+    }
+
+    /**
+     * Creates the query of a table, which reads the rows in the order of the
+     * primary key, as an export without filters does.
+     */
+    private static String createQuery(final IDatabaseConnection connection, final String tableName)
+            throws SQLException
+    {
+        final String escapePattern = (String) connection.getConfig()
+                .getProperty(DatabaseConfig.PROPERTY_ESCAPE_PATTERN);
+        final QualifiedTableName table = new QualifiedTableName(tableName, connection.getSchema(), escapePattern);
+        final StringBuilder query = new StringBuilder("select * from ");
+        query.append(table.getQualifiedName());
+        String separator = " order by ";
+        for (final String column : getPrimaryKey(connection, table))
+        {
+            query.append(separator);
+            query.append(new QualifiedTableName(column, null, escapePattern).getQualifiedName());
+            separator = ", ";
+        }
+        return query.toString();
+    }
+
+    private static Collection<String> getPrimaryKey(final IDatabaseConnection connection,
+            final QualifiedTableName table) throws SQLException
+    {
+        final IMetadataHandler metadataHandler = (IMetadataHandler) connection.getConfig()
+                .getProperty(DatabaseConfig.PROPERTY_METADATA_HANDLER);
+        // JDBC lists the columns by name, and gives their place in the key
+        final SortedMap<Integer, String> columns = new TreeMap<>();
+        try (ResultSet keys = metadataHandler.getPrimaryKeys(
+                connection.getConnection().getMetaData(), table.getSchema(), table.getTable()))
+        {
+            while (keys.next())
+            {
+                columns.put(keys.getInt("KEY_SEQ"), keys.getString("COLUMN_NAME"));
+            }
+        }
+        return columns.values();
     }
 
     private boolean isExcluded(final String tableName)
@@ -243,13 +317,23 @@ public class ExportMojo extends AbstractDbUnitMojo
         return false;
     }
 
-    private boolean isTableEmpty(final Connection con, final String tableName) throws SQLException
+    /**
+     * Exports a dataset of the goal. The task itself would open every table
+     * before it writes the first one.
+     */
+    private static class DataSetExport extends Export
     {
-        try (final ResultSet rs = con.createStatement().executeQuery(
-                "SELECT COUNT(*) FROM " + tableName))
+        private final IDataSet dataSet;
+
+        DataSetExport(final IDataSet dataSet)
         {
-            rs.next();
-            return rs.getInt(1) == 0;
+            this.dataSet = dataSet;
+        }
+
+        @Override
+        protected IDataSet getExportDataSet(final IDatabaseConnection connection)
+        {
+            return dataSet;
         }
     }
 }
