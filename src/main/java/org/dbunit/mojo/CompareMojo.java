@@ -148,6 +148,12 @@ public class CompareMojo extends AbstractDbUnitMojo
             {
                 connection.close();
             }
+        } catch (final AssertionError e)
+        {
+            throw new MojoFailureException(
+                    "The database does not match the dataset file " + src
+                            + ": " + e.getMessage(),
+                    e);
         } catch (final Exception e)
         {
             throw new MojoExecutionException(
