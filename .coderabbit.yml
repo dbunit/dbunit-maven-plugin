@@ -30,9 +30,9 @@ reviews:
         <dbconfig> element (DatabaseConfig.setPropertiesByString), not new individual fields;
         the per-property fields that remain exist only for backwards compatibility. CLI
         parameters bind under the "dbunit." property prefix to avoid clashing with Maven
-        built-ins. Follow CLAUDE.md: "==" not "!=" with an else, no "utils" or "helper" names,
-        favor immutability and constructor injection, and complete-sentence Javadoc ending
-        with a period on public classes and methods.
+        built-ins. Follow CLAUDE.md: "==" not "!=" with an else, no "utils", "helper", or
+        "support" names, favor immutability and constructor injection, and complete-sentence
+        Javadoc ending with a period on public classes and methods.
     - path: "src/test/java/**/*Test.java"
       instructions: >-
         Unit tests (Surefire) instantiate a Mojo directly and populate it via
