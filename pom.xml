@@ -64,6 +64,7 @@
     <mavenPluginPluginVersion>3.16.0</mavenPluginPluginVersion>
     <projectInfoReportsPluginVersion>3.9.0</projectInfoReportsPluginVersion>
     <sitePluginVersion>3.22.0</sitePluginVersion>
+    <sitemapxmlMavenPluginVersion>2.2.0</sitemapxmlMavenPluginVersion>
     <sourcePluginVersion>3.4.0</sourcePluginVersion>
     <versionsMavenPluginVersion>2.26.0</versionsMavenPluginVersion>
 
@@ -391,6 +392,18 @@
               <version>${asciidoctorMavenPluginVersion}</version>
             </dependency>
           </dependencies>
+        </plugin>
+        <plugin>
+          <groupId>org.simplify4u.plugins</groupId>
+          <artifactId>sitemapxml-maven-plugin</artifactId>
+          <version>${sitemapxmlMavenPluginVersion}</version>
+          <executions>
+            <execution>
+              <goals>
+                <goal>gen</goal>
+              </goals>
+            </execution>
+          </executions>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
